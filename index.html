@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evan's MTG Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14110f; --panel:#1e1916; --panel2:#272019; --line:#3a2f26;
+  --text:#ece3d6; --muted:#a89a88; --gold:#d6a84f; --gold2:#f0c977;
+  --W:#f4ecd0; --U:#4a8fd6; --B:#6d5a72; --R:#d8553a; --G:#3f9a5b; --C:#a9a39a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif}
+body{background:
+  radial-gradient(1200px 600px at 10% -10%,#2a1f17 0,transparent 60%),
+  radial-gradient(900px 500px at 110% 0,#1d2230 0,transparent 55%),var(--bg);min-height:100vh}
+a{color:var(--gold2)}
+header{padding:22px 24px 10px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px}
+h1{font-family:Cinzel,serif;font-size:28px;margin:0;letter-spacing:.04em;color:var(--gold2);text-shadow:0 2px 12px #000a}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted)}
+.stats b{color:var(--text);font-size:16px;font-weight:600}
+.status{margin-left:auto;color:var(--muted);font-size:12px;text-align:right}
+.status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#777;margin-right:6px;vertical-align:middle}
+.status .dot.live{background:#4caf50}.status .dot.snap{background:#e0a030}
+.bar{height:3px;background:var(--line);margin:0 24px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}
+
+.controls{position:sticky;top:0;z-index:5;background:#14110fee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+input[type=search],select,input[type=number]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+input[type=search]{flex:1 1 280px;min-width:200px;font-size:15px}
+input[type=number]{width:78px}
+select:focus,input:focus{outline:2px solid var(--gold);outline-offset:-1px}
+label.chk{display:flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer;user-select:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel);color:var(--muted);border:0;padding:7px 12px;font:inherit;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--panel2);color:var(--gold2)}
+.pips{display:inline-flex;gap:5px}
+.pip{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;opacity:.35;transition:.15s;padding:0;background:none}
+.pip img{width:100%;height:100%;display:block}
+.pip.on{opacity:1;border-color:var(--gold2);transform:scale(1.06)}
+.lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--gold)}
+.count{color:var(--muted);margin-left:auto}
+
+main{padding:18px 24px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile,180px),1fr));gap:14px}
+.card{position:relative;cursor:pointer;border-radius:4.75%/3.5%;transition:transform .15s}
+.card:hover{transform:translateY(-3px) scale(1.02);z-index:2}
+.card img,.card .ph{width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;box-shadow:0 6px 18px #000b;background:var(--panel)}
+.card .ph{display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:var(--muted);border:1px solid var(--line);font-family:Cinzel,serif}
+.badge{position:absolute;top:6%;right:-4px;background:var(--gold);color:#1a1209;font-weight:700;border-radius:10px;padding:1px 8px;font-size:12px;box-shadow:0 2px 6px #0008}
+.price{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:#000c;color:var(--gold2);padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.bulk-tag{position:absolute;top:6%;left:-4px;background:#3b4a5e;color:#dde8f5;border-radius:10px;padding:1px 7px;font-size:11px}
+
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;position:sticky;top:0;background:var(--bg)}
+tr:hover td{background:var(--panel)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.ms{height:15px;vertical-align:-3px;margin-right:1px}
+.thumb{width:34px;border-radius:2px;vertical-align:middle}
+
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal.open{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:880px;width:100%;max-height:92vh;overflow:auto;display:flex;flex-wrap:wrap;gap:22px;padding:22px;position:relative}
+.mbox .imgs{flex:0 0 320px;display:flex;flex-direction:column;gap:10px}
+.mbox .imgs img{width:100%;border-radius:4.75%/3.5%;box-shadow:0 8px 24px #000}
+.mbox .info{flex:1 1 300px;min-width:0}
+.mbox h2{font-family:Cinzel,serif;margin:0 0 4px;color:var(--gold2)}
+.oracle{white-space:pre-wrap;background:var(--panel2);border-radius:8px;padding:10px 12px;margin:10px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;color:var(--muted)}
+.kv b{color:var(--text);font-weight:500}
+.x{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--muted);font-size:26px;cursor:pointer}
+.note{background:#3a2c14;border-left:3px solid var(--gold);padding:8px 10px;border-radius:6px;margin:10px 0}
+.empty{color:var(--muted);text-align:center;padding:60px}
+.more{height:40px}
+@media (max-width:640px){header{padding:16px 14px 8px}.controls,main{padding-left:14px;padding-right:14px}.mbox .imgs{flex-basis:100%}h1{font-size:22px}.status{margin-left:0;text-align:left}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Evan's MTG Collection</h1>
+  <div class="stats" id="stats"></div>
+  <div class="status" id="status"><span class="dot"></span>Loading…</div>
+</header>
+<div class="bar"><i id="prog"></i></div>
+
+<div class="controls">
+  <div class="row">
+    <input type="search" id="q" placeholder="Search names & types…   (t:goblin  o:&quot;draw a card&quot;  s:eoe)">
+    <div class="seg" id="section">
+      <button data-v="all" class="on">All</button><button data-v="binder">Binder</button><button data-v="bulk">Bulk</button>
+    </div>
+    <div class="seg" id="view"><button data-v="grid" class="on">Grid</button><button data-v="list">List</button></div>
+  </div>
+  <div class="row">
+    <span class="lbl">Color identity</span>
+    <div class="pips" id="pips"></div>
+    <select id="cmode" title="How colors are matched">
+      <option value="within">Fits in these colors</option>
+      <option value="includes">Includes these</option>
+      <option value="exact">Exactly these</option>
+    </select>
+    <select id="type"><option value="">Any type</option></select>
+    <select id="rarity"><option value="">Any rarity</option><option>common</option><option>uncommon</option><option>rare</option><option>mythic</option></select>
+    <select id="set"><option value="">Any set</option></select>
+    <select id="photo"><option value="">Any binder photo</option></select>
+    <label class="chk"><input type="checkbox" id="cmdr"> Commanders only</label>
+  </div>
+  <div class="row">
+    <span class="lbl">Mana value</span><input type="number" id="cmcMin" min="0" placeholder="min"><input type="number" id="cmcMax" min="0" placeholder="max">
+    <span class="lbl">Price $</span><input type="number" id="pMin" min="0" step="0.5" placeholder="min"><input type="number" id="pMax" min="0" step="0.5" placeholder="max">
+    <span class="lbl">Sort</span>
+    <select id="sort">
+      <option value="price-d">Price ↓</option><option value="price-a">Price ↑</option>
+      <option value="name-a">Name A–Z</option><option value="cmc-a">Mana value ↑</option><option value="cmc-d">Mana value ↓</option>
+      <option value="color-a">Color</option><option value="rarity-d">Rarity</option><option value="set-a">Set</option>
+      <option value="qty-d">Quantity ↓</option><option value="photo-a">Binder photo #</option>
+    </select>
+    <input type="range" id="size" min="120" max="300" value="180" title="Card size">
+    <button class="btn" id="reset">Reset</button>
+    <button class="btn" id="refresh" title="Re-download the sheet and Scryfall data">↻ Refresh</button>
+    <span class="count" id="count"></span>
+  </div>
+</div>
+
+<main id="main"></main>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+/* ================= CONFIG =================
+   The site reads your Google Sheet every time it loads, so edits show up automatically.
+   The sheet must be shared as "Anyone with the link → Viewer"
+   (or File → Share → Publish to web → CSV, and paste that link into PUBLISHED_CSV_URL). */
+const CONFIG = {
+  SHEET_ID: "1FsB9Qbuak_PCy24ApzPfEoPAiejtq7pFssSYXlRWHU8",
+  GID: "1848168697",
+  PUBLISHED_CSV_URL: "",           // optional: ".../pub?gid=...&single=true&output=csv"
+  FALLBACK_CSV: "collection.csv",  // snapshot in the repo, used if Google can't be reached
+  SCRYFALL_CACHE_DAYS: 3
+};
+/* ========================================== */
+
+const $ = s => document.querySelector(s);
+const COLORS = ["W","U","B","R","G","C"];
+const RAR = {common:1,uncommon:2,rare:3,mythic:4,special:5,bonus:5};
+const TYPES = ["Creature","Instant","Sorcery","Artifact","Enchantment","Planeswalker","Land","Battle","Legendary"];
+const state = {q:"",section:"all",view:"grid",colors:new Set(),cmode:"within",type:"",rarity:"",set:"",photo:"",cmdr:false,cmcMin:"",cmcMax:"",pMin:"",pMax:"",sort:"price-d"};
+let CARDS = [];
+let rendered = 0, filtered = [];
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){row.push(f);f="";}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(f);rows.push(row);row=[];f=""; }
+    else f+=c;
+  }
+  if(f!==""||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+
+/* Turns the sheet's two sections (priced binder list, then BULK CARDS) into card entries */
+function sheetToCards(rows){
+  let section=null, cols=null; const map=new Map();
+  for(const r of rows){
+    const first=(r[0]||"").trim();
+    if(!first) continue;
+    if(/^bulk cards/i.test(first)){section="bulk";cols=null;continue;}
+    if(first.toLowerCase()==="card"){
+      cols={}; r.forEach((h,i)=>{const k=h.trim().toLowerCase(); if(k&&!(k in cols)) cols[k]=i;});
+      if(!section) section = ("qty" in cols) ? "bulk" : "binder";
+      continue;
+    }
+    if(!cols) continue;
+    const g=k=>{const i=cols[k];return i==null?"":(r[i]||"").trim();};
+    const name=first;
+    let qty=1, price=null;
+    if("qty" in cols){ qty=parseInt(g("qty"))||1; }
+    const pk=Object.keys(cols).find(k=>k.startsWith("price"));
+    if(pk){ const p=parseFloat(g(pk).replace(/[$,]/g,"")); if(!isNaN(p)) price=p; }
+    const set=g("set").toUpperCase();
+    const cn=g("collector #")||g("collector number")||"";
+    const photo=g("photo #");
+    const note=g("note");
+    const key=section+"|"+name.toLowerCase()+"|"+set+"|"+cn;
+    if(map.has(key)){ const c=map.get(key); c.qty+=qty; if(photo&&!c.photos.includes(photo)) c.photos.push(photo); if(note&&!c.notes.includes(note)) c.notes.push(note); }
+    else map.set(key,{name,section,qty,sheetPrice:price,set,cn,photos:photo?[photo]:[],notes:note?[note]:[],sf:null});
+  }
+  return [...map.values()];
+}
+
+/* ---------- Scryfall ---------- */
+const validSet = s => /^[A-Z0-9]{2,6}$/.test(s);
+function cleanName(n){
+  return n.replace(/\s*\((?:[^()]*)\)\s*$/,"").trim();   // "Plains (full art)" -> "Plains"
+}
+function identFor(c, loose){
+  const name=cleanName(c.name);
+  if(loose) return {name: name.split(" // ")[0]};
+  if(validSet(c.set) && /^[0-9a-z★-]+$/i.test(c.cn)) return {set:c.set.toLowerCase(), collector_number:c.cn};
+  if(validSet(c.set)) return {name, set:c.set.toLowerCase()};
+  return {name};
+}
+const idKey = id => JSON.stringify(id).toLowerCase();
+function loadCache(){ try{ const o=JSON.parse(localStorage.getItem("sfcache")||"{}"); if(Date.now()-(o.t||0) > CONFIG.SCRYFALL_CACHE_DAYS*864e5) return {}; return o.d||{}; }catch(e){return {};} }
+function saveCache(d){ try{ localStorage.setItem("sfcache",JSON.stringify({t:Date.now(),d})); }catch(e){} }
+function slim(c){
+  const f=c.card_faces||[];
+  const img=(c.image_uris||f[0]?.image_uris||{});
+  return {
+    id:c.id, name:c.name, type:c.type_line||f.map(x=>x.type_line).join(" // "),
+    mana:c.mana_cost ?? f.map(x=>x.mana_cost).filter(Boolean).join(" // "),
+    oracle:c.oracle_text ?? f.map(x=>x.name+"\n"+(x.oracle_text||"")).join("\n\n"),
+    cmc:c.cmc||0, ci:c.color_identity||[], rarity:c.rarity, set:c.set, setName:c.set_name, cn:c.collector_number,
+    img:img.normal, imgL:img.large, back:(!c.image_uris && f[1]?.image_uris)?f[1].image_uris.normal:null,
+    usd:c.prices?.usd?+c.prices.usd:null, usdF:c.prices?.usd_foil?+c.prices.usd_foil:null,
+    uri:c.scryfall_uri, cmdrOk:/legendary/i.test(c.type_line||"")&&/creature/i.test(c.type_line||"") || /can be your commander/i.test(c.oracle_text||""),
+    legalCmdr:c.legalities?.commander
+  };
+}
+async function scryCollection(ids){
+  const out=[];
+  for(let i=0;i<ids.length;i+=75){
+    const chunk=ids.slice(i,i+75);
+    const res=await fetch("https://api.scryfall.com/cards/collection",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifiers:chunk})});
+    if(!res.ok) throw new Error("Scryfall "+res.status);
+    const j=await res.json();
+    out.push({chunk,data:j.data,nf:j.not_found||[]});
+    progress(Math.min(1,(i+75)/ids.length));
+    await new Promise(r=>setTimeout(r,110));
+  }
+  return out;
+}
+// Match returned cards back to the identifiers we sent
+function matchIdent(id, card){
+  if(id.collector_number) return card.set===id.set && card.collector_number===id.collector_number;
+  const nm=id.name.toLowerCase(), cn=card.name.toLowerCase();
+  const nameOk = cn===nm || cn.split(" // ")[0]===nm || (card.card_faces||[]).some(f=>f.name.toLowerCase()===nm);
+  return nameOk && (!id.set || card.set===id.set);
+}
+async function enrich(force){
+  const cache=force?{}:loadCache();
+  const want=new Map();
+  for(const c of CARDS){ const k=idKey(identFor(c)); if(!(k in cache)) want.set(k,identFor(c)); }
+  if(want.size){
+    setStatus("Fetching card data from Scryfall…");
+    const results=await scryCollection([...want.values()]);
+    const retry=new Map();
+    for(const {chunk,data} of results){
+      for(const id of chunk){
+        const hit=data.find(d=>matchIdent(id,d));
+        if(hit) cache[idKey(id)]=slim(hit); else retry.set(idKey(id),id);
+      }
+    }
+    // second pass for anything not found: match on name only
+    if(retry.size){
+      const loose=[], seen=new Set();
+      for(const c of CARDS){ const k=idKey(identFor(c)); if(retry.has(k) && !seen.has(k)){ seen.add(k); loose.push({k,id:identFor(c,true)}); } }
+      const res2=await scryCollection(loose.map(x=>x.id));
+      const all=res2.flatMap(r=>r.data);
+      for(const x of loose){ const hit=all.find(d=>matchIdent(x.id,d)); cache[x.k]=hit?slim(hit):null; }
+    }
+    saveCache(cache);
+  }
+  for(const c of CARDS) c.sf=cache[idKey(identFor(c))]||null;
+  progress(1);
+}
+
+/* ---------- Loading the sheet ---------- */
+async function fetchText(url){ const r=await fetch(url,{cache:"no-store"}); if(!r.ok) throw new Error(r.status); const t=await r.text(); if(/^\s*<!doctype html|<html/i.test(t)) throw new Error("got HTML, sheet not shared?"); return t; }
+async function loadSheet(){
+  const urls=[];
+  if(CONFIG.PUBLISHED_CSV_URL) urls.push(CONFIG.PUBLISHED_CSV_URL);
+  urls.push(`https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/export?format=csv&gid=${CONFIG.GID}`);
+  for(const u of urls){
+    try{ const t=await fetchText(u); return {text:t,live:true}; }catch(e){ console.warn("Live sheet failed:",u,e); }
+  }
+  const t=await fetchText(CONFIG.FALLBACK_CSV);
+  return {text:t,live:false};
+}
+
+/* ---------- Helpers ---------- */
+function progress(p){ $("#prog").style.width=(p*100)+"%"; if(p>=1) setTimeout(()=>$("#prog").style.width="0",600); }
+function setStatus(msg,kind){ $("#status").innerHTML=`<span class="dot ${kind||""}"></span>${msg}`; }
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sym = s => `https://svgs.scryfall.io/card-symbols/${s.replace(/\//g,"")}.svg`;
+function manaHTML(m){ if(!m) return ""; return esc(m).replace(/\{([^}]+)\}/g,(_,s)=>`<img class="ms" alt="{${s}}" src="${sym(s)}">`); }
+function priceOf(c){
+  if(c.sheetPrice!=null) return c.sheetPrice;
+  if(/proxy/i.test(c.name)) return 0;
+  if(!c.sf) return null;
+  if(/\bfoil\b/i.test(c.name)) return c.sf.usdF ?? c.sf.usd;
+  return c.sf.usd ?? c.sf.usdF;
+}
+const money = v => v==null ? "—" : "$"+v.toFixed(2);
+function colorKey(c){ const ci=c.sf?.ci||[]; if(!ci.length) return 6; if(ci.length>1) return 5+ci.length/10; return "WUBRG".indexOf(ci[0]); }
+
+/* ---------- Filtering ---------- */
+function parseQuery(q){
+  const toks=[]; const re=/(\w+):"([^"]*)"|(\w+):(\S+)|"([^"]*)"|(\S+)/g; let m;
+  while((m=re.exec(q))){ if(m[1]) toks.push([m[1].toLowerCase(),m[2]]); else if(m[3]) toks.push([m[3].toLowerCase(),m[4]]); else toks.push(["",m[5]??m[6]]); }
+  return toks.map(([k,v])=>[k,v.toLowerCase()]);
+}
+function applyFilters(){
+  const toks=parseQuery(state.q);
+  const n=v=>v===""?null:+v;
+  const cmin=n(state.cmcMin),cmax=n(state.cmcMax),pmin=n(state.pMin),pmax=n(state.pMax);
+  const sel=[...state.colors];
+  filtered=CARDS.filter(c=>{
+    const sf=c.sf||{};
+    if(state.section!=="all" && c.section!==state.section) return false;
+    for(const [k,v] of toks){
+      if(k==="o"||k==="oracle"){ if(!(sf.oracle||"").toLowerCase().includes(v)) return false; }
+      else if(k==="t"||k==="type"){ if(!(sf.type||"").toLowerCase().includes(v)) return false; }
+      else if(k==="s"||k==="set"){ if(!((sf.set||c.set||"").toLowerCase()===v)) return false; }
+      else { const hay=(c.name+" "+(sf.name||"")+" "+(sf.type||"")+" "+c.notes.join(" ")).toLowerCase(); if(!hay.includes(v)) return false; }
+    }
+    if(sel.length){
+      const ci=sf.ci||[]; const wantC=sel.includes("C"); const wc=sel.filter(x=>x!=="C");
+      if(state.cmode==="within"){ if(!ci.every(x=>wc.includes(x))) return false; if(!ci.length && !wantC && wc.length===0) return false; }
+      else if(state.cmode==="includes"){ if(wantC && ci.length) return false; if(!wc.every(x=>ci.includes(x))) return false; }
+      else { if(wantC){ if(ci.length) return false; } else if(ci.length!==wc.length || !wc.every(x=>ci.includes(x))) return false; }
+    }
+    if(state.type && !(sf.type||"").includes(state.type)) return false;
+    if(state.rarity && sf.rarity!==state.rarity) return false;
+    if(state.set && (sf.set||c.set.toLowerCase())!==state.set) return false;
+    if(state.photo && !c.photos.includes(state.photo)) return false;
+    if(state.cmdr && !sf.cmdrOk) return false;
+    if(cmin!=null && (sf.cmc??-1)<cmin) return false;
+    if(cmax!=null && (sf.cmc??99)>cmax) return false;
+    const p=priceOf(c);
+    if(pmin!=null && (p??-1)<pmin) return false;
+    if(pmax!=null && (p??1e9)>pmax) return false;
+    return true;
+  });
+  const [k,dir]=state.sort.split("-"); const d=dir==="d"?-1:1;
+  const val={
+    price:c=>priceOf(c)??-1, name:c=>c.name.toLowerCase(), cmc:c=>c.sf?.cmc??99, color:colorKey,
+    rarity:c=>RAR[c.sf?.rarity]||0, set:c=>(c.sf?.set||c.set).toLowerCase(), qty:c=>c.qty,
+    photo:c=>c.photos.length?Math.min(...c.photos.map(Number).filter(x=>!isNaN(x))):1e9
+  }[k];
+  filtered.sort((a,b)=>{ const x=val(a),y=val(b); if(x<y) return -d; if(x>y) return d; return a.name.localeCompare(b.name); });
+  render();
+}
+
+/* ---------- Rendering ---------- */
+function tileHTML(c,i){
+  const sf=c.sf; const p=priceOf(c);
+  const img = sf?.img ? `<img loading="lazy" src="${sf.img}" alt="${esc(c.name)}">` : `<div class="ph">${esc(c.name)}</div>`;
+  return `<div class="card" data-i="${i}">${img}
+    ${c.qty>1?`<span class="badge">×${c.qty}</span>`:""}
+    ${c.section==="bulk"&&state.section==="all"?`<span class="bulk-tag">bulk</span>`:""}
+    ${p!=null&&p>0?`<span class="price">${money(p)}</span>`:""}</div>`;
+}
+function rowHTML(c,i){
+  const sf=c.sf||{}; const p=priceOf(c);
+  return `<tr data-i="${i}">
+    <td>${sf.img?`<img class="thumb" loading="lazy" src="${sf.img}">`:""}</td>
+    <td>${esc(c.name)}</td><td>${manaHTML(sf.mana)}</td><td>${esc(sf.type||"")}</td>
+    <td>${esc((sf.set||c.set||"").toUpperCase())}</td><td>${esc(sf.rarity||"")}</td>
+    <td>${c.section}${c.photos.length?" · #"+c.photos.join(", #"):""}</td>
+    <td class="num">${c.qty}</td><td class="num">${money(p)}</td></tr>`;
+}
+const PAGE=150;
+function render(){
+  const main=$("#main"); rendered=0;
+  const totalQty=filtered.reduce((s,c)=>s+c.qty,0);
+  const totalVal=filtered.reduce((s,c)=>s+(priceOf(c)||0)*c.qty,0);
+  $("#count").textContent=`${filtered.length} cards · ${totalQty} copies · ${money(totalVal)}`;
+  if(!filtered.length){ main.innerHTML=`<div class="empty">No cards match these filters.</div>`; return; }
+  if(state.view==="grid") main.innerHTML=`<div class="grid" id="list"></div><div class="more" id="more"></div>`;
+  else main.innerHTML=`<table><thead><tr><th></th><th data-s="name">Name</th><th data-s="cmc">Cost</th><th>Type</th><th data-s="set">Set</th><th data-s="rarity">Rarity</th><th data-s="photo">Where</th><th data-s="qty" class="num">Qty</th><th data-s="price" class="num">Price</th></tr></thead><tbody id="list"></tbody></table><div class="more" id="more"></div>`;
+  more();
+}
+function more(){
+  const list=$("#list"); if(!list) return;
+  const slice=filtered.slice(rendered,rendered+PAGE);
+  list.insertAdjacentHTML("beforeend",slice.map((c,j)=>(state.view==="grid"?tileHTML:rowHTML)(c,rendered+j)).join(""));
+  rendered+=slice.length;
+}
+new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting) && rendered<filtered.length) more(); },{rootMargin:"800px"}).observe(document.body.appendChild(Object.assign(document.createElement("div"),{id:"sentinel"})));
+document.addEventListener("scroll",()=>{ if(rendered<filtered.length && window.innerHeight+scrollY > document.body.scrollHeight-1200) more(); },{passive:true});
+
+function openCard(c){
+  const sf=c.sf||{}; const p=priceOf(c);
+  $("#mbox").innerHTML=`<button class="x" aria-label="Close">×</button>
+    <div class="imgs">${sf.imgL||sf.img?`<img src="${sf.imgL||sf.img}">`:`<div class="card"><div class="ph">${esc(c.name)}</div></div>`}${sf.back?`<img src="${sf.back}">`:""}</div>
+    <div class="info">
+      <h2>${esc(sf.name||c.name)}</h2>
+      <div>${manaHTML(sf.mana)}</div>
+      <div style="color:var(--muted);margin-top:4px">${esc(sf.type||"")}</div>
+      ${sf.oracle?`<div class="oracle">${manaHTML(sf.oracle)}</div>`:""}
+      ${c.notes.map(n=>`<div class="note">${esc(n)}</div>`).join("")}
+      <div class="kv">
+        <span>Listed as</span><b>${esc(c.name)}</b>
+        <span>In</span><b>${c.section==="binder"?"Binder":"Bulk"}${c.photos.length?" — photo #"+c.photos.join(", #"):""}</b>
+        <span>Copies</span><b>${c.qty}</b>
+        <span>Set</span><b>${esc(sf.setName||c.set||"?")} ${sf.cn?"#"+esc(sf.cn):""}</b>
+        <span>Rarity</span><b>${esc(sf.rarity||"—")}</b>
+        <span>Value</span><b>${money(p)}${c.sheetPrice!=null?" (from sheet)":""}</b>
+        <span>Scryfall now</span><b>${money(sf.usd)}${sf.usdF!=null?" · foil "+money(sf.usdF):""}</b>
+        <span>Commander</span><b>${sf.cmdrOk?"Can be your commander":(sf.legalCmdr==="legal"?"Legal in deck":esc(sf.legalCmdr||"—"))}</b>
+      </div>
+      ${sf.uri?`<p><a href="${sf.uri}" target="_blank" rel="noopener">View on Scryfall ↗</a></p>`:""}
+    </div>`;
+  $("#modal").classList.add("open");
+}
+
+function buildStats(live,when){
+  const b=CARDS.filter(c=>c.section==="binder"), k=CARDS.filter(c=>c.section==="bulk");
+  const q=a=>a.reduce((s,c)=>s+c.qty,0), v=a=>a.reduce((s,c)=>s+(priceOf(c)||0)*c.qty,0);
+  $("#stats").innerHTML=`<span><b>${q(CARDS)}</b> cards</span><span><b>${q(b)}</b> binder</span><span><b>${q(k)}</b> bulk</span><span><b>${money(v(CARDS))}</b> est. value</span>`;
+  setStatus(live?`Live from Google Sheets · ${when}`:`Offline snapshot (collection.csv) — share the sheet to go live`, live?"live":"snap");
+}
+function buildDropdowns(){
+  const sets=new Map(), photos=new Set(), types=new Set();
+  for(const c of CARDS){ const s=c.sf?.set||c.set.toLowerCase(); if(s&&s!=="?"&&s!=="-") sets.set(s,c.sf?.setName||s.toUpperCase()); c.photos.forEach(p=>photos.add(p)); }
+  $("#set").innerHTML=`<option value="">Any set</option>`+[...sets].sort((a,b)=>a[1].localeCompare(b[1])).map(([k,v])=>`<option value="${k}">${esc(v)} (${k.toUpperCase()})</option>`).join("");
+  $("#photo").innerHTML=`<option value="">Any binder photo</option>`+[...photos].sort((a,b)=>a-b).map(p=>`<option value="${p}">Photo #${p}</option>`).join("");
+  $("#type").innerHTML=`<option value="">Any type</option>`+TYPES.map(t=>`<option>${t}</option>`).join("");
+}
+
+/* ---------- Wiring ---------- */
+$("#pips").innerHTML=COLORS.map(c=>`<button class="pip" data-c="${c}" title="${c}"><img src="${sym(c)}" alt="${c}"></button>`).join("");
+$("#pips").onclick=e=>{ const b=e.target.closest(".pip"); if(!b) return; const c=b.dataset.c; state.colors.has(c)?state.colors.delete(c):state.colors.add(c); b.classList.toggle("on"); applyFilters(); };
+for(const id of ["section","view"]) $("#"+id).onclick=e=>{ const b=e.target.closest("button"); if(!b) return; [...$("#"+id).children].forEach(x=>x.classList.toggle("on",x===b)); state[id]=b.dataset.v; applyFilters(); };
+let t; $("#q").oninput=e=>{ clearTimeout(t); t=setTimeout(()=>{state.q=e.target.value;applyFilters();},150); };
+for(const id of ["cmode","type","rarity","set","photo","sort","cmcMin","cmcMax","pMin","pMax"]) $("#"+id).addEventListener("input",e=>{state[id]=e.target.value;applyFilters();});
+$("#cmdr").onchange=e=>{state.cmdr=e.target.checked;applyFilters();};
+$("#size").oninput=e=>document.documentElement.style.setProperty("--tile",e.target.value+"px");
+$("#reset").onclick=()=>{ Object.assign(state,{q:"",colors:new Set(),type:"",rarity:"",set:"",photo:"",cmdr:false,cmcMin:"",cmcMax:"",pMin:"",pMax:""}); document.querySelectorAll(".controls input[type=search],.controls input[type=number]").forEach(i=>i.value=""); ["type","rarity","set","photo"].forEach(i=>$("#"+i).value=""); $("#cmdr").checked=false; document.querySelectorAll(".pip").forEach(p=>p.classList.remove("on")); applyFilters(); };
+$("#refresh").onclick=()=>init(true);
+$("#main").onclick=e=>{
+  const th=e.target.closest("th[data-s]"); if(th){ const s=th.dataset.s; const cur=state.sort.split("-"); state.sort=s+"-"+(cur[0]===s&&cur[1]==="a"?"d":(s==="price"||s==="qty"||s==="rarity")&&cur[0]!==s?"d":"a"); const o=[...$("#sort").options].find(o=>o.value===state.sort); if(o) $("#sort").value=state.sort; applyFilters(); return; }
+  const el=e.target.closest("[data-i]"); if(el) openCard(filtered[+el.dataset.i]);
+};
+$("#modal").onclick=e=>{ if(e.target.id==="modal"||e.target.classList.contains("x")) $("#modal").classList.remove("open"); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#modal").classList.remove("open"); if(e.key==="/"&&document.activeElement!==$("#q")){e.preventDefault();$("#q").focus();} });
+
+async function init(force){
+  try{
+    setStatus("Loading your sheet…"); progress(.05);
+    const {text,live}=await loadSheet();
+    CARDS=sheetToCards(parseCSV(text));
+    buildStats(live,new Date().toLocaleString());
+    applyFilters();                      // show names right away
+    await enrich(force);                 // then fill in images & card data
+    buildDropdowns(); buildStats(live,new Date().toLocaleString()); applyFilters();
+  }catch(e){ console.error(e); setStatus("Couldn't load: "+esc(e.message)); }
+}
+init(false);
+</script>
+</body>
+</html>
